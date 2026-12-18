@@ -12,7 +12,7 @@ export const ColorPalette: React.FC<ColorPaletteProps> = ({
 }) => {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-7 sm:grid-cols-8 gap-2 p-2 bg-[#02130e]/90 rounded-xl border border-emerald-900/80 shadow-inner">
+      <div className="grid grid-cols-7 sm:grid-cols-8 gap-2 p-2 bg-[#010806]/90 rounded-xl border border-emerald-900/80 shadow-inner">
         {DEFAULT_CROC_COLORS.map((color) => {
           const isSelected = selectedColorId === color.id;
           return (

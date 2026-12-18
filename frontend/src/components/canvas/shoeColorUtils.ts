@@ -11,6 +11,7 @@ export interface ShoePalette {
   seamColor: string;
   nubHighlight: string;
   nubShadow: string;
+  isDark: boolean;
 }
 
 function parseHex(hex: string): [number, number, number] {
@@ -80,5 +81,6 @@ export function computeShoePalette(hex: string): ShoePalette {
     seamColor: mixRgb(rgb, deepInk, 0.70),
     nubHighlight: mixRgb(rgb, white, luminance < 0.15 ? 0.14 : 0.12),
     nubShadow: mixRgb(rgb, deepInk, 0.44),
+    isDark: luminance < 0.25,
   };
 }

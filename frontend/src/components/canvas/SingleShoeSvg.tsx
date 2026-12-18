@@ -75,7 +75,9 @@ export const SingleShoeSvg = forwardRef<SVGSVGElement, SingleShoeSvgProps>(
           height: `${height}px`,
           background: 'transparent',
           pointerEvents: 'none',
-          filter: 'drop-shadow(0 14px 18px rgba(0, 0, 0, 0.48))',
+          filter: palette.isDark
+            ? 'drop-shadow(0 0 16px rgba(16, 185, 129, 0.16)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.6))'
+            : 'drop-shadow(0 14px 18px rgba(0, 0, 0, 0.48))',
         }}
         className="transition-all duration-300 overflow-visible block"
         xmlns="http://www.w3.org/2000/svg"
@@ -105,7 +107,7 @@ export const SingleShoeSvg = forwardRef<SVGSVGElement, SingleShoeSvgProps>(
           </g>
         </g>
 
-        {/* 13 Vent Hole Sockets per shoe */}
+        {/* Layer 1: 13 Vent Hole Sockets per shoe */}
         <g data-shoe-interactive="true" className="pointer-events-auto">
           {sizeHoles.map((h) => {
             const id = `${prefix}-${String(h.index).padStart(2, '0')}` as HoleId;
@@ -117,36 +119,52 @@ export const SingleShoeSvg = forwardRef<SVGSVGElement, SingleShoeSvgProps>(
               normalizedX: Number((x / SHOE_VIEWBOX.width).toFixed(3)),
               normalizedY: Number((h.y / SHOE_VIEWBOX.height).toFixed(3)),
             };
-            const placement = placementsByHole.get(id);
 
             return (
-              <g key={id}>
-                <VentHoleSocket
-                  hole={holeObj}
-                  position={{ x, y: h.y }}
-                  radius={h.r}
-                  wallColor={palette.seamColor}
-                  highlightColor={palette.highlightBright}
-                  scaleCorrection={scaleCorrection}
-                  isOccupied={occupiedHoleIds.has(id)}
-                  isSnapTarget={activeSnapHoleId === id}
-                  onSelect={onHoleClick}
-                />
-
-                {/* Placed Charm on this Hole Socket */}
-                {placement && (
-                  <PlacedCharmItem
-                    placement={placement}
-                    position={{ x, y: h.y }}
-                    scaleCorrection={scaleCorrection}
-                    isSelected={selectedPlacementId === placement.instanceId}
-                    onClick={(instId) => onCharmClick?.(instId)}
-                    onRotate={(instId, deg) => onRotateCharm?.(instId, deg)}
-                  />
-                )}
-              </g>
+              <VentHoleSocket
+                key={id}
+                hole={holeObj}
+                position={{ x, y: h.y }}
+                radius={h.r}
+                wallColor={palette.seamColor}
+                highlightColor={palette.highlightBright}
+                scaleCorrection={scaleCorrection}
+                isOccupied={occupiedHoleIds.has(id)}
+                isSnapTarget={activeSnapHoleId === id}
+                onSelect={onHoleClick}
+              />
             );
           })}
+        </g>
+
+        {/* Layer 2: Placed Charms rendered above all sockets (selected charm on top) */}
+        <g data-shoe-charms="true" className="pointer-events-auto">
+          {sizeHoles
+            .map((h) => {
+              const id = `${prefix}-${String(h.index).padStart(2, '0')}` as HoleId;
+              const placement = placementsByHole.get(id);
+              if (!placement) return null;
+              const x = isLeft ? h.x : Number((SHOE_VIEWBOX.width - h.x).toFixed(1));
+              return { id, x, y: h.y, placement };
+            })
+            .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+            .sort((a, b) => {
+              const aSel = a.placement.instanceId === selectedPlacementId ? 1 : 0;
+              const bSel = b.placement.instanceId === selectedPlacementId ? 1 : 0;
+              return aSel - bSel;
+            })
+            .map(({ id, x, y, placement }) => (
+              <PlacedCharmItem
+                key={id}
+                placement={placement}
+                position={{ x, y }}
+                scaleCorrection={scaleCorrection}
+                isSelected={selectedPlacementId === placement.instanceId}
+                isDarkShoe={palette.isDark}
+                onClick={(instId) => onCharmClick?.(instId)}
+                onRotate={(instId, deg) => onRotateCharm?.(instId, deg)}
+              />
+            ))}
         </g>
       </svg>
     );

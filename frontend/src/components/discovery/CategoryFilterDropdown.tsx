@@ -53,7 +53,7 @@ export const CategoryFilterDropdown: React.FC<CategoryFilterDropdownProps> = ({
         className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm ${
           !isAllActive
             ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-emerald-500/25 ring-1 ring-emerald-400'
-            : 'bg-[#02130e]/95 border-emerald-900/80 text-emerald-300 hover:text-white hover:border-emerald-700'
+            : 'bg-[#010806]/95 border-emerald-900/80 text-emerald-300 hover:text-white hover:border-emerald-700'
         }`}
       >
         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -79,7 +79,7 @@ export const CategoryFilterDropdown: React.FC<CategoryFilterDropdownProps> = ({
       {isOpen && (
         <div
           role="listbox"
-          className="absolute right-0 top-full mt-1.5 w-56 bg-[#06241a] border border-emerald-700/80 rounded-xl shadow-2xl p-1.5 z-50 backdrop-blur-md flex flex-col gap-1 text-xs"
+          className="absolute right-0 top-full mt-1.5 w-56 bg-[#05110d] border border-emerald-700/80 rounded-xl shadow-2xl p-1.5 z-50 backdrop-blur-md flex flex-col gap-1 text-xs"
         >
           {/* Option: All */}
           <button
@@ -131,7 +131,7 @@ export const CategoryFilterDropdown: React.FC<CategoryFilterDropdownProps> = ({
                     className={`w-3.5 h-3.5 rounded flex items-center justify-center border transition-all ${
                       isSelected
                         ? 'bg-emerald-500 border-emerald-400 text-slate-950'
-                        : 'border-emerald-800 bg-[#02130e]'
+                        : 'border-emerald-800 bg-[#010806]'
                     }`}
                   >
                     {isSelected && (

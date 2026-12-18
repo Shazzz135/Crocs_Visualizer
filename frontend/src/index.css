@@ -4,7 +4,7 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #031811;
+    background-color: #020a07;
     color: #ecfdf5;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -12,10 +12,21 @@
   }
 
   /* Prevent mobile WebKit auto-zooming on input focus */
-  @media screen and (max-width: 767px) {
+  @media screen and (max-width: 767px), (pointer: coarse) {
     input[type="text"],
     input[type="search"] {
       font-size: 16px !important;
     }
+  }
+}
+
+.portrait-only-overlay {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 767px),
+  (orientation: portrait) and (pointer: coarse) {
+  .portrait-only-overlay {
+    display: flex;
   }
 }

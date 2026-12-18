@@ -7,13 +7,36 @@ test.describe('Crocs Customizer - Desktop E2E Suite', () => {
     await page.reload();
   });
 
-  test('renders left and right shoe SVGs and header controls', async ({ page }) => {
+  test('renders left and right shoe SVGs, tab order, and header controls without export', async ({ page }) => {
     await expect(page.locator('svg[data-shoe-side="left"]')).toBeVisible();
     await expect(page.locator('svg[data-shoe-side="right"]')).toBeVisible();
     await expect(page.getByTestId('size-badge')).toHaveText(/adult/i);
     await expect(page.getByTestId('reset-customizer-btn')).toBeVisible();
-    await expect(page.getByTestId('export-png-btn')).toBeVisible();
+    await expect(page.getByTestId('export-png-btn')).toHaveCount(0);
     await expect(page.getByTestId('compact-footer')).toBeVisible();
+
+    const tabs = page.getByRole('tab');
+    await expect(tabs.nth(0)).toHaveText(/shoe color/i);
+    await expect(tabs.nth(1)).toHaveText(/charms/i);
+  });
+
+  test('loads catalog in batches of 100 unless searching', async ({ page }) => {
+    const cards = page.getByTestId('charm-card');
+    await expect(cards.first()).toBeVisible({ timeout: 15000 });
+    await expect(cards).toHaveCount(100);
+
+    const loadMoreBtn = page.getByTestId('load-more-charms-btn');
+    await expect(loadMoreBtn).toBeVisible();
+    await loadMoreBtn.click();
+    await expect(cards).toHaveCount(200);
+
+    // Search bypasses the 100-item display cap and resets on clear
+    const searchInput = page.getByRole('searchbox').or(page.locator('input[type="text"], input[type="search"]')).first();
+    await searchInput.fill('a');
+    await expect(loadMoreBtn).toHaveCount(0);
+
+    await searchInput.fill('');
+    await expect(cards).toHaveCount(100);
   });
 
   test('allows changing shoe size and color', async ({ page }) => {
@@ -89,11 +112,12 @@ test.describe('Crocs Customizer - Desktop E2E Suite', () => {
           steps: 10,
         });
         await page.mouse.up();
+        await expect(page.getByTestId('placed-charm').first()).toHaveAttribute('data-hole-id', 'HR-01');
       }
     }
   });
 
-  test('quick reset button clears all placed charms from canvas', async ({ page }) => {
+  test('2-click reset button arms on first click and clears charms on second click', async ({ page }) => {
     await page.getByRole('tab', { name: /charms/i }).click();
 
     const firstCharm = page.getByTestId('charm-card').first();
@@ -101,23 +125,16 @@ test.describe('Crocs Customizer - Desktop E2E Suite', () => {
     await firstCharm.click();
     await expect(page.getByTestId('placed-charm')).toHaveCount(1);
 
-    // Click reset
-    await page.getByTestId('reset-customizer-btn').click();
+    const resetBtn = page.getByTestId('reset-customizer-btn');
+    // 1st click arms confirmation without clearing
+    await resetBtn.click();
+    await expect(resetBtn).toHaveText(/confirm\?/i);
+    await expect(page.getByTestId('placed-charm')).toHaveCount(1);
 
-    // Expect 0 placed charms
+    // 2nd click executes reset
+    await resetBtn.click();
     await expect(page.getByTestId('placed-charm')).toHaveCount(0);
-  });
-
-  test('export PNG button downloads high-resolution canvas snapshot with disclaimers', async ({
-    page,
-  }) => {
-    const downloadPromise = page.waitForEvent('download', { timeout: 10000 }).catch(() => null);
-    await page.getByTestId('export-png-btn').click();
-
-    const download = await downloadPromise;
-    if (download) {
-      expect(download.suggestedFilename()).toBe('My_Crocs.png');
-    }
+    await expect(resetBtn).toHaveText(/reset/i);
   });
 
   test('footer legal disclaimers modal opens and closes properly', async ({ page }) => {

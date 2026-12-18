@@ -82,10 +82,10 @@ export function useCanvasZoom({ pairWidth, pairHeight }: UseCanvasZoomOptions): 
     const updateFitScale = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      const availW = Math.max(180, rect.width - 20);
-      const availH = Math.max(220, rect.height - 64);
+      const availW = Math.max(160, rect.width - 16);
+      const availH = Math.max(140, rect.height - 24);
       const nextFit = Math.min(1, availW / pairWidth, availH / pairHeight);
-      setFitScale(Math.max(0.35, Number(nextFit.toFixed(3))));
+      setFitScale(Math.max(0.3, Number(nextFit.toFixed(3))));
     };
 
     updateFitScale();
@@ -127,7 +127,7 @@ export function useCanvasZoom({ pairWidth, pairHeight }: UseCanvasZoomOptions): 
     const target = e.target as Element | null;
     if (
       target?.closest(
-        '[data-zoom-hud="true"], [data-charm-item="true"], [data-hole-socket="true"], [data-rotation-knob="true"], [data-testid="mobile-drawer-handle"], aside'
+        '[data-zoom-hud="true"], [data-charm-item="true"], [data-hole-socket="true"], [data-rotation-knob="true"], aside'
       )
     ) {
       return;
@@ -170,7 +170,7 @@ export function useCanvasZoom({ pairWidth, pairHeight }: UseCanvasZoomOptions): 
 
   const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
     const target = e.target as Element | null;
-    if (target?.closest('[data-testid="mobile-drawer-handle"], aside')) return;
+    if (target?.closest('aside')) return;
     if (e.touches.length === 2) {
       dragStartRef.current = null;
       setIsPanning(false);

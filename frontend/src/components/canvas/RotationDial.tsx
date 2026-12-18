@@ -124,7 +124,7 @@ export const RotationDial: React.FC<RotationDialProps> = ({
         {/* Outer glowing halo ring */}
         <circle
           r={14}
-          fill="#06241a"
+          fill="#05110d"
           stroke={isRotating ? '#34d399' : '#10b981'}
           strokeWidth={2.5}
           style={{
@@ -159,7 +159,7 @@ export const RotationDial: React.FC<RotationDialProps> = ({
             width={36}
             height={18}
             rx={5}
-            fill="#06241a"
+            fill="#05110d"
             stroke="#10b981"
             strokeWidth="1.5"
           />

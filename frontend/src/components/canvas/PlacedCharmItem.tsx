@@ -7,6 +7,7 @@ interface PlacedCharmItemProps {
   placement: PlacedJibbitz;
   position: Point2D;
   isSelected: boolean;
+  isDarkShoe?: boolean;
   scaleCorrection?: { sx: number; sy: number };
   onClick: (instanceId: string) => void;
   onRotate: (instanceId: string, deg: number) => void;
@@ -16,6 +17,7 @@ export const PlacedCharmItem: React.FC<PlacedCharmItemProps> = ({
   placement,
   position,
   isSelected,
+  isDarkShoe = false,
   scaleCorrection = { sx: 1, sy: 1 },
   onClick,
   onRotate,
@@ -33,7 +35,7 @@ export const PlacedCharmItem: React.FC<PlacedCharmItemProps> = ({
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
-    if (e.button !== 0) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
     const target = e.target as Element | null;
     if (target?.closest('[data-rotation-knob="true"]')) return;
 
@@ -108,8 +110,8 @@ export const PlacedCharmItem: React.FC<PlacedCharmItemProps> = ({
         onPointerDown={handlePointerDown}
         className="cursor-grab active:cursor-grabbing transition-transform duration-75 active:scale-95 group"
       >
-        {/* Invisible comfortable touch target */}
-        <circle r={halfSize + 6} fill="transparent" />
+        {/* Centered touch target matching charm footprint so adjacent holes remain clickable */}
+        <circle r={halfSize - 2} fill="transparent" />
 
         {/* Charm Transparent PNG image */}
         <image
@@ -120,9 +122,16 @@ export const PlacedCharmItem: React.FC<PlacedCharmItemProps> = ({
           height={sizePx}
           preserveAspectRatio="xMidYMid meet"
           style={{
-            filter: isSelected
-              ? 'drop-shadow(0 0 8px rgba(16, 185, 129, 0.9)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6))'
-              : 'drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5))',
+            filter: [
+              isDarkShoe ? 'brightness(1.18) contrast(1.06)' : '',
+              isSelected
+                ? 'drop-shadow(0 0 8px rgba(16, 185, 129, 0.9)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6))'
+                : isDarkShoe
+                  ? 'drop-shadow(0 0 4px rgba(255, 255, 255, 0.22)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55))'
+                  : 'drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5))',
+            ]
+              .filter(Boolean)
+              .join(' '),
           }}
           className="transition-all duration-150 group-hover:scale-105 pointer-events-none"
         />

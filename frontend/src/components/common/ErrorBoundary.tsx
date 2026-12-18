@@ -28,7 +28,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-[#031811] text-emerald-50 p-6 text-center">
+        <div className="flex flex-col items-center justify-center min-h-screen bg-[#020a07] text-emerald-50 p-6 text-center">
           <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center font-black text-emerald-400 text-lg mb-4 shadow-sm shadow-emerald-500/20">
             CV
           </div>

@@ -12,6 +12,8 @@ interface CatalogResponse {
   items: JibbitzItem[];
 }
 
+const BATCH_SIZE = 100;
+
 interface JibbitzDiscoveryDrawerProps {
   onSelectCharm?: (charm: JibbitzItem) => void;
   selectedCharmId?: string;
@@ -25,6 +27,7 @@ export const JibbitzDiscoveryDrawer: React.FC<JibbitzDiscoveryDrawerProps> = ({
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeCharm, setActiveCharm] = useState<JibbitzItem | null>(null);
+  const [visibleCount, setVisibleCount] = useState<number>(BATCH_SIZE);
 
   useEffect(() => {
     fetch('/catalog/jibbitz.json')
@@ -49,6 +52,7 @@ export const JibbitzDiscoveryDrawer: React.FC<JibbitzDiscoveryDrawerProps> = ({
 
   // Multi-select toggle handler for dropdown
   const handleToggleCategory = (cat: string) => {
+    setVisibleCount(BATCH_SIZE);
     if (cat === 'all') {
       setSelectedCategories([]);
       return;
@@ -62,13 +66,27 @@ export const JibbitzDiscoveryDrawer: React.FC<JibbitzDiscoveryDrawerProps> = ({
     });
   };
 
+  const handleSearchChange = (nextQuery: string) => {
+    if (nextQuery.trim().length === 0) {
+      setVisibleCount(BATCH_SIZE);
+    }
+    setSearchQuery(nextQuery);
+  };
+
   // Instant semantic hybrid search across multi-select categories
-  const displayedItems = useMemo(() => {
+  const matchedItems = useMemo(() => {
     if (!catalog?.items) return [];
     return searchJibbitz(catalog.items, searchQuery, {
       categories: selectedCategories.length > 0 ? selectedCategories : undefined,
     });
   }, [catalog, searchQuery, selectedCategories]);
+
+  const isSearching = searchQuery.trim().length > 0;
+  const displayedItems = useMemo(
+    () => (isSearching ? matchedItems : matchedItems.slice(0, visibleCount)),
+    [isSearching, matchedItems, visibleCount]
+  );
+  const hasMore = !isSearching && displayedItems.length < matchedItems.length;
 
   const handleSelectCharm = (charm: JibbitzItem) => {
     setActiveCharm(charm);
@@ -89,8 +107,8 @@ export const JibbitzDiscoveryDrawer: React.FC<JibbitzDiscoveryDrawerProps> = ({
       <div className="flex items-center gap-2 shrink-0">
         <SearchBar
           value={searchQuery}
-          onChange={setSearchQuery}
-          isSemanticActive={searchQuery.trim().length > 0}
+          onChange={handleSearchChange}
+          isSemanticActive={isSearching}
         />
         <CategoryFilterDropdown
           categories={catalog.categories}
@@ -100,10 +118,13 @@ export const JibbitzDiscoveryDrawer: React.FC<JibbitzDiscoveryDrawerProps> = ({
         />
       </div>
 
-      {/* Charms Grid with All Charms Always Loaded & Maximum Scroll Height */}
+      {/* Charms Grid: loads in batches of 100 unless searching */}
       <CharmGrid
         key={`${searchQuery}-${selectedCategories.slice().sort().join(',')}`}
         items={displayedItems}
+        totalCount={matchedItems.length}
+        hasMore={hasMore}
+        onLoadMore={() => setVisibleCount((prev) => prev + BATCH_SIZE)}
         selectedCharmId={activeCharm?.id ?? selectedCharmId}
         onSelectCharm={handleSelectCharm}
       />

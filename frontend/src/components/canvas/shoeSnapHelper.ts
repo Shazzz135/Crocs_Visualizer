@@ -2,9 +2,21 @@ import type { HoleId } from '@crocs/shared';
 import { SHOE_VIEWBOX } from './crocsSvgData.js';
 import type { LocalHoleSpec } from './shoeHoleConfig.js';
 
-interface SnapParams {
+const MAX_SNAP_DIST_PX = 48;
+
+interface SnapMatch {
+  holeId: HoleId;
+  distPx: number;
+}
+
+interface ShoeCandidate {
   svg: SVGSVGElement | null;
   isLeft: boolean;
+}
+
+interface PairSnapParams {
+  leftSvg: SVGSVGElement | null;
+  rightSvg: SVGSVGElement | null;
   clientX: number;
   clientY: number;
   sizeHoles: LocalHoleSpec[];
@@ -12,73 +24,84 @@ interface SnapParams {
   sourceHoleId?: HoleId | null;
 }
 
-export function findHoleOnShoe({
-  svg,
-  isLeft,
+function findBestHoleOnShoe(
+  shoe: ShoeCandidate,
+  clientX: number,
+  clientY: number,
+  sizeHoles: LocalHoleSpec[],
+  occupiedHoleIds: Set<string>,
+  sourceHoleId?: HoleId | null
+): SnapMatch | null {
+  const { svg, isLeft } = shoe;
+  if (!svg) return null;
+
+  const rect = svg.getBoundingClientRect();
+  if (
+    clientX < rect.left - MAX_SNAP_DIST_PX ||
+    clientX > rect.right + MAX_SNAP_DIST_PX ||
+    clientY < rect.top - MAX_SNAP_DIST_PX ||
+    clientY > rect.bottom + MAX_SNAP_DIST_PX
+  ) {
+    return null;
+  }
+
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return null;
+
+  const pt = svg.createSVGPoint();
+  const prefix = isLeft ? 'HL' : 'HR';
+  let best: SnapMatch | null = null;
+
+  for (const h of sizeHoles) {
+    const hId = `${prefix}-${String(h.index).padStart(2, '0')}` as HoleId;
+    // From catalog (!sourceHoleId): only snap to empty holes.
+    // Moving an already-placed charm (sourceHoleId): allow occupied holes to swap.
+    if (!sourceHoleId && occupiedHoleIds.has(hId)) continue;
+
+    pt.x = isLeft ? h.x : SHOE_VIEWBOX.width - h.x;
+    pt.y = h.y;
+    const screenPt = pt.matrixTransform(ctm);
+    const distPx = Math.hypot(clientX - screenPt.x, clientY - screenPt.y);
+
+    if (distPx <= MAX_SNAP_DIST_PX && (!best || distPx < best.distPx)) {
+      best = { holeId: hId, distPx };
+    }
+  }
+
+  return best;
+}
+
+/**
+ * Evaluates both shoes in true screen-space pixels so aspect-ratio compression,
+ * CSS zoom/pan, and narrow inter-shoe gaps never skew snap targeting.
+ */
+export function findNearestHoleAcrossShoes({
+  leftSvg,
+  rightSvg,
   clientX,
   clientY,
   sizeHoles,
   occupiedHoleIds,
   sourceHoleId,
-}: SnapParams): HoleId | null {
-  if (!svg) return null;
-  const rect = svg.getBoundingClientRect();
+}: PairSnapParams): HoleId | null {
+  const leftMatch = findBestHoleOnShoe(
+    { svg: leftSvg, isLeft: true },
+    clientX,
+    clientY,
+    sizeHoles,
+    occupiedHoleIds,
+    sourceHoleId
+  );
+  const rightMatch = findBestHoleOnShoe(
+    { svg: rightSvg, isLeft: false },
+    clientX,
+    clientY,
+    sizeHoles,
+    occupiedHoleIds,
+    sourceHoleId
+  );
 
-  // Generous margin around the shoe SVG
-  if (
-    clientX < rect.left - 60 ||
-    clientX > rect.right + 60 ||
-    clientY < rect.top - 60 ||
-    clientY > rect.bottom + 60
-  ) {
-    return null;
-  }
-
-  const pt = svg.createSVGPoint();
-  pt.x = clientX;
-  pt.y = clientY;
-  const ctm = svg.getScreenCTM();
-  if (!ctm) return null;
-  const svgPt = pt.matrixTransform(ctm.inverse());
-
-  const prefix = isLeft ? 'HL' : 'HR';
-  let nearestHoleId: HoleId | null = null;
-  let minDist = 75; // Snapping collision radius in SVG viewBox space
-
-  for (const h of sizeHoles) {
-    const hId = `${prefix}-${String(h.index).padStart(2, '0')}` as HoleId;
-    // When dragging from catalog (!sourceHoleId), only snap to empty holes.
-    // When dragging an existing placed charm (sourceHoleId), allow snapping to occupied holes so charms can swap!
-    if (!sourceHoleId && occupiedHoleIds.has(hId)) continue;
-
-    const hx = isLeft ? h.x : SHOE_VIEWBOX.width - h.x;
-    const dist = Math.hypot(svgPt.x - hx, svgPt.y - h.y);
-    if (dist < minDist) {
-      minDist = dist;
-      nearestHoleId = hId;
-    }
-  }
-
-  // Fallback: If cursor is within shoe bounding box, snap to closest available hole
-  if (
-    !nearestHoleId &&
-    clientX >= rect.left &&
-    clientX <= rect.right &&
-    clientY >= rect.top &&
-    clientY <= rect.bottom
-  ) {
-    let fallbackMin = Infinity;
-    for (const h of sizeHoles) {
-      const hId = `${prefix}-${String(h.index).padStart(2, '0')}` as HoleId;
-      if (!sourceHoleId && occupiedHoleIds.has(hId)) continue;
-      const hx = isLeft ? h.x : SHOE_VIEWBOX.width - h.x;
-      const dist = Math.hypot(svgPt.x - hx, svgPt.y - h.y);
-      if (dist < fallbackMin) {
-        fallbackMin = dist;
-        nearestHoleId = hId;
-      }
-    }
-  }
-
-  return nearestHoleId;
+  if (!leftMatch) return rightMatch?.holeId ?? null;
+  if (!rightMatch) return leftMatch.holeId;
+  return leftMatch.distPx <= rightMatch.distPx ? leftMatch.holeId : rightMatch.holeId;
 }

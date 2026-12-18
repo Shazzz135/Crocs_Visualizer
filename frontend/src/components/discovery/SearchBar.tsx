@@ -42,7 +42,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         onBlur={handleBlur}
         placeholder="Semantic search charms..."
         aria-label="Search Jibbitz charms by keyword or semantic concept"
-        className="w-full h-9 pl-8 pr-7 text-base md:text-xs bg-[#02130e]/95 border border-emerald-900/80 rounded-lg text-emerald-50 placeholder-emerald-600 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition-all shadow-inner"
+        className="w-full h-9 pl-8 pr-7 text-base md:text-xs bg-[#010806]/95 border border-emerald-900/80 rounded-lg text-emerald-50 placeholder-emerald-600 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition-all shadow-inner"
       />
 
       {value && (

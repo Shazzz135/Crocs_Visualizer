@@ -23,7 +23,7 @@ export default defineConfig({
       testMatch: /.*mobile\.spec\.ts/,
       use: {
         ...devices['Pixel 5'],
-        viewport: { width: 390, height: 844 },
+        viewport: { width: 844, height: 390 },
         hasTouch: true,
         isMobile: true,
       },

@@ -32,7 +32,7 @@ export const ShoeColorTab: React.FC<ShoeColorTabProps> = ({
           <label className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
             Croc Colorway ({DEFAULT_CROC_COLORS.length})
           </label>
-          <span className="text-xs font-semibold text-emerald-200 bg-[#02130e] px-2 py-0.5 rounded border border-emerald-800/80">
+          <span className="text-xs font-semibold text-emerald-200 bg-[#010806] px-2 py-0.5 rounded border border-emerald-800/80">
             {color.name}
           </span>
         </div>

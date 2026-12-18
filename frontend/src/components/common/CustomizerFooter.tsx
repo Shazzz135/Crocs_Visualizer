@@ -10,7 +10,7 @@ export const CustomizerFooter: React.FC<CustomizerFooterProps> = ({
   return (
     <footer
       data-testid="compact-footer"
-      className="pt-1.5 border-t border-emerald-900/60 flex items-center justify-between text-[10px] text-emerald-400/80 shrink-0"
+      className="pt-1 lg:pt-1.5 border-t border-emerald-900/60 flex items-center justify-between text-[9px] lg:text-[10px] text-emerald-400/80 shrink-0"
     >
       <div className="flex items-center gap-1.5 truncate">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80 shrink-0" />

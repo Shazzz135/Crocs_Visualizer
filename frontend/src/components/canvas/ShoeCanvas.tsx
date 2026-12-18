@@ -4,7 +4,7 @@ import { useCanvasZoom } from '../../hooks/useCanvasZoom.js';
 import { SHOE_DISPLAY_SIZES, SHOE_HOLES_BY_SIZE } from './shoeHoleConfig.js';
 import { SingleShoeSvg } from './SingleShoeSvg.js';
 import { useCharmDrag } from '../../context/useCharmDrag.js';
-import { findHoleOnShoe } from './shoeSnapHelper.js';
+import { findNearestHoleAcrossShoes } from './shoeSnapHelper.js';
 
 interface ShoeCanvasProps {
   size: CrocSize;
@@ -67,28 +67,16 @@ export const ShoeCanvas: React.FC<ShoeCanvasProps> = ({
 
     const sizeHoles = SHOE_HOLES_BY_SIZE[size] ?? SHOE_HOLES_BY_SIZE.adult;
 
-    const resolveNearestHole = (clientX: number, clientY: number): HoleId | null => {
-      const leftMatch = findHoleOnShoe({
-        svg: leftSvgRef.current,
-        isLeft: true,
+    const resolveNearestHole = (clientX: number, clientY: number): HoleId | null =>
+      findNearestHoleAcrossShoes({
+        leftSvg: leftSvgRef.current,
+        rightSvg: rightSvgRef.current,
         clientX,
         clientY,
         sizeHoles,
         occupiedHoleIds,
         sourceHoleId: dragState.sourceHoleId,
       });
-      if (leftMatch) return leftMatch;
-
-      return findHoleOnShoe({
-        svg: rightSvgRef.current,
-        isLeft: false,
-        clientX,
-        clientY,
-        sizeHoles,
-        occupiedHoleIds,
-        sourceHoleId: dragState.sourceHoleId,
-      });
-    };
 
     const handleWindowPointerMove = (e: PointerEvent) => {
       const matchedHoleId = resolveNearestHole(e.clientX, e.clientY);
@@ -145,7 +133,7 @@ export const ShoeCanvas: React.FC<ShoeCanvasProps> = ({
       {/* Zoom HUD */}
       <div
         data-zoom-hud="true"
-        className="absolute top-3 right-3 z-30 flex items-center gap-1 bg-[#06241a]/90 backdrop-blur-md border border-emerald-800/80 rounded-lg p-1 shadow-lg"
+        className="absolute top-3 right-3 z-30 flex items-center gap-1 bg-[#05110d]/90 backdrop-blur-md border border-emerald-800/80 rounded-lg p-1 shadow-lg"
       >
         <button
           type="button"

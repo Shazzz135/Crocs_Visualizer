@@ -33,7 +33,7 @@ export const SizeSelector: React.FC<SizeSelectorProps> = ({
               className={`flex flex-col items-center justify-center py-2 px-3 rounded-lg border text-xs transition-all cursor-pointer ${
                 isSelected
                   ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100 font-semibold shadow-md shadow-emerald-500/20 ring-1 ring-emerald-400'
-                  : 'bg-[#02130e]/80 border-emerald-900/80 text-emerald-300/80 hover:border-emerald-700 hover:bg-[#06241a] hover:text-emerald-100'
+                  : 'bg-[#010806]/80 border-emerald-900/80 text-emerald-300/80 hover:border-emerald-700 hover:bg-[#05110d] hover:text-emerald-100'
               }`}
             >
               <span>{opt.label}</span>

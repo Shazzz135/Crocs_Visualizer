@@ -29,7 +29,7 @@ export const LegalDisclaimerModal: React.FC<LegalDisclaimerModalProps> = ({ isOp
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg bg-[#06241a] border border-emerald-800/90 rounded-2xl p-5 sm:p-6 shadow-2xl text-emerald-100 flex flex-col gap-4 max-h-[85vh] overflow-y-auto scrollbar-thin scrollbar-thumb-emerald-700"
+        className="relative w-full max-w-lg bg-[#05110d] border border-emerald-800/90 rounded-2xl p-5 sm:p-6 shadow-2xl text-emerald-100 flex flex-col gap-4 max-h-[85vh] overflow-y-auto scrollbar-thin scrollbar-thumb-emerald-700"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
